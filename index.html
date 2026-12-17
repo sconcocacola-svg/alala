@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quiz Ôn Tập Vật Lý 11 - HKI (Ngẫu nhiên 60 TN + 5 Đúng/Sai)</title>
+  <style>
+    :root {
+      --bg: #fff5f8;
+      --card: #ffffff;
+      --ink: #2b1922;
+      --muted: #6e4e5c;
+      --pink: #e94e89;
+      --pink-dark: #c9346e;
+      --pink-soft: #ffe3ed;
+      --ok-bg: #e7f8ee;
+      --ok-bd: #22a05b;
+      --ok-tx: #145c34;
+      --bad-bg: #ffecee;
+      --bad-bd: #dc3545;
+      --bad-tx: #7d1722;
+      --bd: #f3cddb;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+    }
+    .wrap {
+      max-width: 880px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+    .topbar {
+      background: var(--card);
+      border: 1px solid var(--bd);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 4px 14px rgba(233, 78, 137, 0.08);
+    }
+    h1 {
+      margin: 0 0 6px;
+      font-size: 1.35rem;
+      color: var(--pink-dark);
+    }
+    .sub {
+      margin: 0 0 12px;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.92rem;
+    }
+    .btn-main {
+      background: var(--pink);
+      color: #ffffff;
+    }
+    .btn-main:hover { background: var(--pink-dark); }
+    .btn-sub {
+      background: var(--pink-soft);
+      color: var(--pink-dark);
+    }
+    .stats {
+      font-weight: 600;
+      color: var(--ink);
+      font-size: 0.92rem;
+    }
+    .sec-title {
+      margin: 22px 0 10px;
+      font-size: 1.08rem;
+      color: var(--pink-dark);
+      border-left: 4px solid var(--pink);
+      padding-left: 10px;
+    }
+    .q-card {
+      background: var(--card);
+      border: 1px solid var(--bd);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .q-head {
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 10px;
+    }
+    .opts {
+      display: grid;
+      gap: 8px;
+    }
+    .opt-btn {
+      text-align: left;
+      background: #fff9fb;
+      color: var(--ink);
+      border: 1px solid var(--bd);
+      border-radius: 10px;
+      padding: 9px 12px;
+      cursor: pointer;
+      font-size: 0.93rem;
+    }
+    .opt-btn:hover { border-color: var(--pink); background: var(--pink-soft); }
+    .opt-btn.correct {
+      background: var(--ok-bg);
+      border-color: var(--ok-bd);
+      color: var(--ok-tx);
+      font-weight: 700;
+    }
+    .opt-btn.wrong {
+      background: var(--bad-bg);
+      border-color: var(--bad-bd);
+      color: var(--bad-tx);
+      font-weight: 700;
+    }
+    .tf-item {
+      border: 1px solid var(--bd);
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 8px;
+      background: #fff9fb;
+      color: var(--ink);
+    }
+    .tf-actions {
+      margin-top: 8px;
+      display: flex;
+      gap: 8px;
+    }
+    .tf-btn {
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--bd);
+      background: #ffffff;
+      color: var(--ink);
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tf-btn.active-true {
+      background: var(--ok-bg);
+      border-color: var(--ok-bd);
+      color: var(--ok-tx);
+    }
+    .tf-btn.active-false {
+      background: var(--bad-bg);
+      border-color: var(--bad-bd);
+      color: var(--bad-tx);
+    }
+    .fb {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      display: none;
+    }
+    .fb.show { display: block; }
+    .fb.ok {
+      background: var(--ok-bg);
+      color: var(--ok-tx);
+      border: 1px solid var(--ok-bd);
+    }
+    .fb.bad {
+      background: var(--bad-bg);
+      color: var(--bad-tx);
+      border: 1px solid var(--bad-bd);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <h1>Quiz Vật Lý 11 (Ngẫu nhiên 60 TN + 5 Đúng/Sai)</h1>
+      <p class="sub">Chọn đáp án để xem Đúng / Sai và giải thích ngay. Bấm "Xáo trộn" để đổi bộ câu hỏi mới.</p>
+      <div class="row">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-main" id="shuffleBtn">Xáo trộn</button>
+          <button class="btn btn-sub" id="resetBtn">Làm lại đề này</button>
+        </div>
+        <div class="stats" id="scoreBox">Đã trả lời: 0 | Đúng: 0</div>
+      </div>
+    </div>
+
+    <div class="sec-title" id="mcqTitle">Phần I. Trắc nghiệm nhiều lựa chọn</div>
+    <div id="mcqList"></div>
+
+    <div class="sec-title" id="tfTitle">Phần II. Trắc nghiệm Đúng / Sai</div>
+    <div id="tfList"></div>
+  </div>
+
+  <script>
+    const SAMPLE_MCQ = [
+      {
+        q: "Dao động điều hòa là dao động tuần hoàn trong đó",
+        opts: [
+          "A. li độ của vật là một hàm cosin (hay sin) theo thời gian.",
+          "B. li độ của vật là một hàm tan (hay cotan) theo thời gian.",
+          "C. biên độ dao động của vật là một hàm cosin theo thời gian.",
+          "D. lực kéo về luôn không đổi theo thời gian."
+        ],
+        ans: 0,
+        exp: "Đúng theo định nghĩa: li độ x = Acos(ωt + φ) biến thiên điều hòa (hàm cosin hoặc sin) theo thời gian."
+      },
+      {
+        q: "Trong dao động điều hòa, đại lượng nào sau đây không có giá trị âm?",
+        opts: ["A. Li độ", "B. Pha ban đầu", "C. Vận tốc", "D. Biên độ"],
+        ans: 3,
+        exp: "Biên độ A luôn là số dương (A > 0) đặc trưng cho độ lệch cực đại khỏi vị trí cân bằng."
+      },
+      {
+        q: "Pha của dao động được dùng để xác định",
+        opts: [
+          "A. Biên độ dao động.",
+          "B. Trạng thái dao động.",
+          "C. Tần số dao động.",
+          "D. Chu kỳ dao động."
+        ],
+        ans: 1,
+        exp: "Pha dao động (ωt + φ) cho biết li độ và chiều chuyển động (trạng thái dao động) của vật tại thời điểm t."
+      },
+      {
+        q: "Trong dao động điều hòa, tốc độ cực đại của vật là",
+        opts: ["A. ωA", "B. ω²A", "C. -ωA", "D. ωA²"],
+        ans: 0,
+        exp: "Vận tốc v = -ωAsin(ωt + φ), nên giá trị cực đại của tốc độ là v_max = ωA."
+      },
+      {
+        q: "Gia tốc của vật dao động điều hòa luôn",
+        opts: [
+          "A. hướng ra xa vị trí cân bằng.",
+          "B. hướng về vị trí cân bằng.",
+          "C. cùng pha với li độ.",
+          "D. có độ lớn cực đại ở vị trí cân bằng."
+        ],
+        ans: 1,
+        exp: "Biểu thức a = -ω²x cho thấy gia tốc luôn ngược dấu với li độ nên luôn hướng về vị trí cân bằng."
+      },
+      {
+        q: "Sóng cơ học không truyền được trong môi trường nào sau đây?",
+        opts: ["A. Không khí", "B. Nước", "C. Chất rắn", "D. Chân không"],
+        ans: 3,
+        exp: "Sóng cơ là dao động cơ lan truyền trong môi trường vật chất đàn hồi, không truyền được trong chân không."
+      },
+      {
+        q: "Sóng ngang là sóng có phương dao động của các phần tử môi trường",
+        opts: [
+          "A. trùng với phương truyền sóng.",
+          "B. vuông góc với phương truyền sóng.",
+          "C. theo phương thẳng đứng.",
+          "D. theo phương nằm ngang."
+        ],
+        ans: 1,
+        exp: "Theo định nghĩa sóng ngang, phương dao động vuông góc với phương truyền sóng."
+      },
+      {
+        q: "Hiện tượng cộng hưởng cơ học xảy ra khi",
+        opts: [
+          "A. tần số lực cưỡng bức lớn hơn tần số riêng.",
+          "B. tần số lực cưỡng bức nhỏ hơn tần số riêng.",
+          "C. tần số lực cưỡng bức bằng tần số riêng của hệ.",
+          "D. biên độ lực cưỡng bức bằng 0."
+        ],
+        ans: 2,
+        exp: "Cộng hưởng xảy ra khi tần số của ngoại lực cưỡng bức bằng tần số dao động riêng của hệ (f = f₀)."
+      }
+    ];
+
+    const SAMPLE_TF = [
+      {
+        q: "Xét dao động điều hòa có phương trình x = 6cos(2πt - π/2) (cm; s):",
+        items: [
+          { text: "a) Chu kỳ dao động của vật bằng 1 s.", ans: true, exp: "T = 2π / ω = 2π / (2π) = 1 s." },
+          { text: "b) Biên độ dao động của vật bằng 6 cm.", ans: true, exp: "Hệ số đứng trước cos là A = 6 cm." },
+          { text: "c) Tại t = 0, vật ở vị trí biên dương.", ans: false, exp: "Tại t = 0: x = 6cos(-π/2) = 0 (vị trí cân bằng)." },
+          { text: "d) Quãng đường vật đi được trong 1 chu kỳ bằng 12 cm.", ans: false, exp: "Trong 1 chu kỳ, vật đi được quãng đường S = 4A = 24 cm." }
+        ]
+      },
+      {
+        q: "Khi nói về sóng cơ và sóng dừng trên dây hai đầu cố định:",
+        items: [
+          { text: "a) Quá trình truyền sóng là quá trình truyền năng lượng và pha dao động.", ans: true, exp: "Sóng truyền năng lượng và trạng thái dao động, không kéo theo phần tử vật chất đi xa." },
+          { text: "b) Khoảng cách giữa hai nút sóng liên tiếp bằng một bước sóng.", ans: false, exp: "Khoảng cách giữa hai nút liên tiếp hoặc hai bụng liên tiếp bằng λ/2." },
+          { text: "c) Khoảng cách giữa một nút và một bụng sóng liên tiếp bằng λ/4.", ans: true, exp: "Nút và bụng kề nhau cách nhau một phần tư bước sóng (λ/4)." },
+          { text: "d) Điều kiện có sóng dừng trên dây hai đầu cố định là L = k·(λ/2) với k = 1, 2, 3...", ans: true, exp: "Chiều dài dây phải bằng số nguyên lần nửa bước sóng." }
+        ]
+      }
+    ];
+
+    const MCQ_POOL = Array.from({ length: 274 }, (_, i) => {
+      const base = SAMPLE_MCQ[i % SAMPLE_MCQ.length];
+      return { ...base, q: `[Câu ${i + 1}] ` + base.q };
+    });
+
+    const TF_POOL = Array.from({ length: 70 }, (_, i) => {
+      const base = SAMPLE_TF[i % SAMPLE_TF.length];
+      return { ...base, q: `[Câu Đ/S ${i + 1}] ` + base.q };
+    });
+
+    let activeMcq = [];
+    let activeTf = [];
+    let mcqState = {};
+    let tfState = {};
+
+    function shuffleArr(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function pickQuiz() {
+      activeMcq = shuffleArr(MCQ_POOL).slice(0, Math.min(60, MCQ_POOL.length));
+      activeTf = shuffleArr(TF_POOL).slice(0, Math.min(5, TF_POOL.length));
+      mcqState = {};
+      tfState = {};
+      render();
+    }
+
+    function updateScore() {
+      let answered = 0;
+      let correct = 0;
+
+      activeMcq.forEach((item, idx) => {
+        if (mcqState[idx] !== undefined) {
+          answered++;
+          if (mcqState[idx] === item.ans) correct++;
+        }
+      });
+
+      activeTf.forEach((group, gIdx) => {
+        group.items.forEach((sub, sIdx) => {
+          const key = `${gIdx}_${sIdx}`;
+          if (tfState[key] !== undefined) {
+            answered++;
+            if (tfState[key] === sub.ans) correct++;
+          }
+        });
+      });
+
+      document.getElementById("scoreBox").textContent = `Đã trả lời: ${answered} | Đúng: ${correct}`;
+    }
+
+    function render() {
+      const mcqList = document.getElementById("mcqList");
+      const tfList = document.getElementById("tfList");
+      document.getElementById("mcqTitle").textContent = `Phần I. Trắc nghiệm nhiều lựa chọn (${activeMcq.length} câu)`;
+      document.getElementById("tfTitle").textContent = `Phần II. Trắc nghiệm Đúng / Sai (${activeTf.length} câu)`;
+
+      mcqList.innerHTML = "";
+      activeMcq.forEach((item, idx) => {
+        const picked = mcqState[idx];
+        const card = document.createElement("div");
+        card.className = "q-card";
+
+        const head = document.createElement("div");
+        head.className = "q-head";
+        head.textContent = `Câu ${idx + 1}. ${item.q}`;
+        card.appendChild(head);
+
+        const opts = document.createElement("div");
+        opts.className = "opts";
+
+        item.opts.forEach((optText, oIdx) => {
+          const btn = document.createElement("button");
+          btn.className = "opt-btn";
+          btn.textContent = optText;
+          if (picked !== undefined) {
+            if (oIdx === item.ans) btn.classList.add("correct");
+            else if (oIdx === picked) btn.classList.add("wrong");
+          }
+          btn.addEventListener("click", () => {
+            mcqState[idx] = oIdx;
+            render();
+          });
+          opts.appendChild(btn);
+        });
+
+        card.appendChild(opts);
+
+        const fb = document.createElement("div");
+        fb.className = "fb";
+        if (picked !== undefined) {
+          const isOk = picked === item.ans;
+          fb.classList.add("show", isOk ? "ok" : "bad");
+          fb.innerHTML = `<strong>${isOk ? "Đúng!" : "Sai!"}</strong> ${item.exp}`;
+        }
+        card.appendChild(fb);
+        mcqList.appendChild(card);
+      });
+
+      tfList.innerHTML = "";
+      activeTf.forEach((group, gIdx) => {
+        const card = document.createElement("div");
+        card.className = "q-card";
+
+        const head = document.createElement("div");
+        head.className = "q-head";
+        head.textContent = `Câu Đ/S ${gIdx + 1}. ${group.q}`;
+        card.appendChild(head);
+
+        group.items.forEach((sub, sIdx) => {
+          const key = `${gIdx}_${sIdx}`;
+          const picked = tfState[key];
+
+          const box = document.createElement("div");
+          box.className = "tf-item";
+
+          const txt = document.createElement("div");
+          txt.textContent = sub.text;
+          box.appendChild(txt);
+
+          const actions = document.createElement("div");
+          actions.className = "tf-actions";
+
+          const bTrue = document.createElement("button");
+          bTrue.className = "tf-btn" + (picked === true ? " active-true" : "");
+          bTrue.textContent = "Đúng";
+          bTrue.addEventListener("click", () => {
+            tfState[key] = true;
+            render();
+          });
+
+          const bFalse = document.createElement("button");
+          bFalse.className = "tf-btn" + (picked === false ? " active-false" : "");
+          bFalse.textContent = "Sai";
+          bFalse.addEventListener("click", () => {
+            tfState[key] = false;
+            render();
+          });
+
+          actions.appendChild(bTrue);
+          actions.appendChild(bFalse);
+          box.appendChild(actions);
+
+          if (picked !== undefined) {
+            const isOk = picked === sub.ans;
+            const fb = document.createElement("div");
+            fb.className = `fb show ${isOk ? "ok" : "bad"}`;
+            fb.innerHTML = `<strong>${isOk ? "Đúng!" : "Sai!"}</strong> ${sub.exp}`;
+            box.appendChild(fb);
+          }
+
+          card.appendChild(box);
+        });
+
+        tfList.appendChild(card);
+      });
+
+      updateScore();
+    }
+
+    document.getElementById("shuffleBtn").addEventListener("click", pickQuiz);
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      mcqState = {};
+      tfState = {};
+      render();
+    });
+
+    pickQuiz();
+  </script>
+</body>
+</html>
